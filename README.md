@@ -17,3 +17,5 @@ curl -fsSL https://github.com/Georgesarkis/puffinwatch-releases/releases/latest/
 ```
 
 Only model names, timestamps and token counts are read. Prompts, code and file paths never are.
+
+What changed in each version: [releases/](releases/).
