@@ -1,0 +1,35 @@
+name: Release notes
+
+# Puts releases/v<version>.md into the text of release v<version>. The release itself (tag + files)
+# is made by "Publish release" from the upload branch, so this never creates one.
+# A push to main without a new note gets a red X.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_run:
+    workflows: ["Publish release"]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: release-notes
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || '' }}
+          fetch-depth: 0
+      - run: node .github/release-tags.mjs
+        env:
+          RELEASE_MODE: notes
+          GITHUB_TOKEN: ${{ github.token }}
