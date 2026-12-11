@@ -6,7 +6,8 @@
 //   push to main   For every releases/v*.md with no tag yet: tag the main commit that added it and
 //                  create a GitHub release from the document. Then fail (red X) if this push added
 //                  no new document, so a release without notes is visible.
-//   pull request   Fail if a PR into main adds no new releases/v*.md, or adds one whose tag exists.
+//   pull request   Fail if a PR into main doesn't come from dev, adds no new releases/v*.md, or adds
+//                  one whose tag exists.
 //
 // RELEASE_MODE=notes (puffinwatch-releases): tags and releases there are made by publish.yml from the
 // binaries, so this only copies each document into the body of its existing release, and never
@@ -58,6 +59,9 @@ function added(range) {
 const docs = readdirSync("releases").map((f) => tagOf(`releases/${f}`)).filter(Boolean).sort(cmp);
 
 if (env.GITHUB_EVENT_NAME === "pull_request") {
+  // George, 11 Dec: work branches go into dev; main only ever gets a pull request from dev.
+  if (event.pull_request.head.ref !== "dev")
+    fail(`Pull requests into main must come from dev (this one is from ${event.pull_request.head.ref}). Point it at dev, then open dev -> main.`);
   const base = event.pull_request.base.sha;
   const news = added(`${base}...HEAD`);
   if (news.length === 0) fail("This pull request into main adds no release document. Add releases/vYYYY.MM.DD.md (see releases/README.md).");
