@@ -61,8 +61,9 @@ if (env.GITHUB_EVENT_NAME === "pull_request") {
   const base = event.pull_request.base.sha;
   const news = added(`${base}...HEAD`);
   if (news.length === 0) fail("This pull request into main adds no release document. Add releases/vYYYY.MM.DD.md (see releases/README.md).");
-  for (const t of news) if (await api("GET", `/git/ref/tags/${t}`)) fail(`Tag ${t} already exists. Use the next name (for example ${next(t)}).`);
-  if (!errors.length) console.log(`OK: this release will be tagged ${news.join(", ")}.`);
+  // In notes mode the tag is the CLI version, made by publish.yml; a note may arrive before or after it.
+  if (mode === "tag") for (const t of news) if (await api("GET", `/git/ref/tags/${t}`)) fail(`Tag ${t} already exists. Use the next name (for example ${next(t)}).`);
+  if (!errors.length) console.log(`OK: new release document ${news.join(", ")}.`);
 } else if (mode === "notes") {
   for (const t of docs) {
     const rel = await api("GET", `/releases/tags/${t}`);
