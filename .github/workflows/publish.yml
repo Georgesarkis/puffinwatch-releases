@@ -1,0 +1,30 @@
+# Publishes the files on the `upload` branch as a GitHub release (tag v<VERSION>).
+# The private source repo's scripts/release.sh builds the files and force-pushes this branch.
+name: Publish release
+on:
+  push:
+    branches: [upload]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check checksums
+        run: sha256sum -c SHA256SUMS
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(cat VERSION)"
+          files=$(ls puffinwatch-* puffinwatch.* install.sh install.ps1 SHA256SUMS)
+          if gh release view "v$v" >/dev/null 2>&1; then
+            gh release upload "v$v" $files --clobber
+          else
+            gh release create "v$v" $files --target main --title "PuffinWatch $v" --notes "Install or update:
+
+          Windows (PowerShell): \`irm https://github.com/${{ github.repository }}/releases/latest/download/install.ps1 | iex\`
+
+          Linux and macOS: \`curl -fsSL https://github.com/${{ github.repository }}/releases/latest/download/install.sh | sh\`"
+          fi
